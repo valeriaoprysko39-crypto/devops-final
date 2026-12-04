@@ -24,4 +24,4 @@ app.get('/metrics', async (req, res) => {
   res.send(await client.register.metrics());
 });
 
-module.exports = app;
+module.exports = app;// kt3

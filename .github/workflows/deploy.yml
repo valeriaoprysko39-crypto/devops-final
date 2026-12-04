@@ -1,0 +1,40 @@
+- name: Deploy devops-final
+  hosts: localhost
+  connection: local
+  become: true
+  tasks:
+    - name: Check if Docker is installed
+      command: docker --version
+      register: docker_check
+      failed_when: false
+      changed_when: false
+
+    - name: Install Docker
+      apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: true
+      when: docker_check.rc != 0
+
+    - name: Create directory
+      file:
+        path: /opt/devops-final
+        state: directory
+        mode: '0755'
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: docker-compose.yml
+        dest: /opt/devops-final/docker-compose.yml
+
+    - name: Copy prometheus.yml
+      copy:
+        src: prometheus.yml
+        dest: /opt/devops-final/prometheus.yml
+
+    - name: Start stack
+      command: docker compose up -d --pull always
+      args:
+        chdir: /opt/devops-final
+      register: up
+      changed_when: "'Created' in up.stderr or 'Started' in up.stderr"
